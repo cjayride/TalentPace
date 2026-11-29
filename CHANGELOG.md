@@ -1,3 +1,7 @@
+# 1.4.4
+
+- **Boss-tier caps optional:** `Enable boss-tier caps` (default on for standalone). When off, skip Eikthyr–Fader gating — spend up to `Base talent cap` (100) from leveling. Heroic/EVA shard sales still raise that cap permanently; Prestige not required. Talent window hides Next Unlock / Current Progress in that mode.
+
 # 1.4.3
 
 - **SkillsReworked:** if a config cut leaves a player with **more spent Active Skill points than the new budget**, Talent Pace **refunds those Active Skills** (same idea as talent over-cap). **No** Rebirth cost, **no** talent-tree wipe, **no** Level/Prestige change. Optional skills-window button if auto refund is off.

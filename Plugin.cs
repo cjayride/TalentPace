@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.3";
+        public const string PluginVersion = "1.4.4";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -36,6 +36,8 @@ namespace Cjayride.TalentPace
         internal static ConfigEntry<float> ParryEffectScale;
         internal static ConfigEntry<bool> RestoreVanillaBlockTooltip;
         internal static ConfigEntry<bool> EnableTalentPointCap;
+        internal static ConfigEntry<bool> EnableBossTierCaps;
+        internal static ConfigEntry<int> BaseTalentCap;
         internal static ConfigEntry<bool> EnableEvaSurtrRewards;
         internal static ConfigEntry<int> EvaCapPerBoss;
         internal static ConfigEntry<int> EvaJotunnPointGrant;
@@ -80,7 +82,19 @@ namespace Cjayride.TalentPace
                 "Caps",
                 "Enable talent point cap",
                 true,
-                "When false, boss-tier point caps are off. When true, the other Caps entries apply.");
+                "When false, spending is not clamped. When true, spend is limited to the active cap (boss-tier or base + heroic).");
+            EnableBossTierCaps = Config.Bind(
+                "Caps",
+                "Enable boss-tier caps",
+                true,
+                "When true, Eikthyr–Fader caps apply. When false, skip those gates: players can spend up to Base talent cap from leveling. Heroic/EVA shard bonuses still raise the cap above that, with no Prestige required.");
+            BaseTalentCap = Config.Bind(
+                "Caps",
+                "Base talent cap",
+                100,
+                new ConfigDescription(
+                    "Spend limit when boss-tier caps are off (typical max Level). Heroic/EVA cap bonuses add on top.",
+                    new AcceptableValueRange<int>(0, 500)));
             EnableEvaSurtrRewards = Config.Bind(
                 "EVA Surtr shards",
                 "Enable Haldor EVA surtr rewards",
@@ -257,6 +271,13 @@ namespace Cjayride.TalentPace
                         return;
                     }
 
+                    if (!EnableBossTierCaps.Value)
+                    {
+                        args.Context.AddString(
+                            "Boss-tier caps: off. Base cap " + BaseTalentCap.Value
+                            + " + heroic/EVA bonuses.");
+                    }
+
                     Pace.Summary summary = Pace.Describe(player);
                     args.Context.AddString(summary.Line);
                 });
@@ -267,7 +288,9 @@ namespace Cjayride.TalentPace
             string scale = EnableEffectScaling.Value
                 ? "move " + MovementEffectScale.Value.ToString("0.##") + " damage " + DamageEffectScale.Value.ToString("0.##")
                 : "off";
-            string cap = EnableTalentPointCap.Value ? "on" : "off";
+            string cap = !EnableTalentPointCap.Value
+                ? "off"
+                : (EnableBossTierCaps.Value ? "boss-tier" : "base " + BaseTalentCap.Value);
             string parry = ParryEffectScale.Value.ToString("0.##");
             return "Talent Pace: effect scaling " + scale + ", parry " + parry + ", point cap " + cap + ".";
         }
@@ -443,6 +466,11 @@ namespace Cjayride.TalentPace
 
         private static int BaseCapFor(Player player, int stage)
         {
+            if (!Plugin.EnableBossTierCaps.Value)
+            {
+                return Plugin.BaseTalentCap.Value;
+            }
+
             if (player == null)
             {
                 return Plugin.CapNone.Value;
@@ -896,18 +924,21 @@ namespace Cjayride.TalentPace
 
             lines.Append("Points Allowed: ");
             lines.Append(cap == int.MaxValue ? "Unlimited" : Num(cap));
-            lines.Append("\n\n");
 
-            if (cap == int.MaxValue)
+            if (Plugin.EnableBossTierCaps.Value)
             {
-                lines.Append("Next Unlock: Nothing, all limits removed\n");
-            }
-            else if (stage < NextBoss.Length)
-            {
-                lines.Append("Next Unlock Kill: ").Append(Boss(NextBoss[stage])).Append('\n');
-            }
+                lines.Append("\n\n");
+                if (cap == int.MaxValue)
+                {
+                    lines.Append("Next Unlock: Nothing, all limits removed\n");
+                }
+                else if (stage < NextBoss.Length)
+                {
+                    lines.Append("Next Unlock Kill: ").Append(Boss(NextBoss[stage])).Append('\n');
+                }
 
-            lines.Append("Current Progress: ").Append(Boss(StageBossShort(stage)));
+                lines.Append("Current Progress: ").Append(Boss(StageBossShort(stage)));
+            }
 
             if (NeedsFreeRespec(player))
             {

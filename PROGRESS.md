@@ -1,3 +1,8 @@
+# TalentPace 1.4.4 (2026-11-29) — no boss-tier gating; heroic still raises cap
+**Goal:** Level 1–100 with no Eikthyr–Fader talent gates. Cap = 100 (`Base talent cap`) + EVA/MLZ heroic bonuses, no Prestige. Hide Next Unlock / Current Progress when boss-tier is off.
+**Config:** `Enable boss-tier caps` (default true standalone). Pack client+server: `false`, `Base talent cap = 100`, `Enable talent point cap = true`.
+**Build:** 0 W 0 E. `D:\AI-Agent-Projects\cjaycraft\Cjayride.TalentPace\bin\Release\net481\Cjayride.TalentPace.dll` v1.4.4.0
+
 # TalentPace 1.4.2 (2026-11-28) — Points Spent / Left hint fix (TT 3.0)
 **Bug:** Player saw Allowed 132, overlay Spent 124, header counter 0 — looks like 8 missing.
 **Cause:** TT 3.0 `GetSpentPoints` counts **saved ranks + unconfirmed draft** (`DraftRanks`). Overlay `CountSpentPoints` only walked `State.Ranks` → under-reported by draft reserve (often exactly the 132−124 gap). Counter uses `GetAvailablePoints` = clamped budget − TT spent → 0.

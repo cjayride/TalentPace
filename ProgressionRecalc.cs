@@ -79,28 +79,35 @@ namespace Cjayride.TalentPace
                 return;
             }
 
-            if (EnableMigration.Value && !__instance.HaveUniqueKey(MigrationKey))
-            {
-                RunMigration(__instance);
-                __instance.AddUniqueKey(MigrationKey);
-            }
-
             if (AutoRecalcOnSpawn.Value)
             {
+                TryClearBonusPoints(__instance);
                 ActiveSkillRespec.TryRefund(__instance);
                 TryTrimTalents(__instance);
                 Pace.InvalidateHintCache(__instance);
             }
+
+            if (EnableMigration.Value && !__instance.HaveUniqueKey(MigrationKey))
+            {
+                if (RunMigration(__instance))
+                {
+                    __instance.AddUniqueKey(MigrationKey);
+                }
+            }
         }
 
-        static void RunMigration(Player player)
+        static bool RunMigration(Player player)
         {
             if (player.HaveUniqueKey(LegacyJotunnPointsKey) && !player.HaveUniqueKey(JotunnCapKey))
             {
                 player.AddUniqueKey(JotunnCapKey);
             }
 
-            TryClearBonusPoints(player);
+            if (!TryClearBonusPoints(player))
+            {
+                return false;
+            }
+
             Pace.MarkDirty(player);
             TryTrimTalents(player);
             ActiveSkillRespec.TryRefund(player);
@@ -110,6 +117,7 @@ namespace Cjayride.TalentPace
                 0,
                 null);
             Plugin.Log("Talent Pace: budget migration v2 for " + player.GetPlayerName());
+            return true;
         }
 
         static bool EnsureTalentReflection()
@@ -128,31 +136,34 @@ namespace Cjayride.TalentPace
             return _bonusPointsProp != null && _commitAndSave != null;
         }
 
-        static void TryClearBonusPoints(Player player)
+        static bool TryClearBonusPoints(Player player)
         {
             if (player == null || !EnsureTalentReflection())
             {
-                return;
+                return false;
             }
 
             object runtime = Pace.GetRuntimeForMigration(player);
             if (runtime == null)
             {
-                return;
+                return false;
             }
 
             PropertyInfo stateProp = AccessTools.Property(runtime.GetType(), "State");
             object state = stateProp?.GetValue(runtime, null);
             if (state == null)
             {
-                return;
+                return false;
             }
 
             if (_bonusPointsProp.GetValue(state, null) is int bonus && bonus != 0)
             {
                 _bonusPointsProp.SetValue(state, 0, null);
                 _commitAndSave.Invoke(null, new[] { runtime });
+                Plugin.Log("Talent Pace: cleared " + bonus + " stale bonus talent points for " + player.GetPlayerName() + ".");
             }
+
+            return true;
         }
 
         static void TryTrimTalents(Player player)

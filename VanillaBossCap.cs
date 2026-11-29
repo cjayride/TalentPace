@@ -19,7 +19,9 @@ namespace Cjayride.TalentPace
         };
 
         private static MethodInfo _getDefeatedCount;
-        private static bool _bossPointsZeroed;
+        private static bool _budgetRulesApplied;
+
+        internal static ConfigEntry<int> TalentPointsPerLevel;
 
         internal static void Bind(ConfigFile config)
         {
@@ -27,41 +29,63 @@ namespace Cjayride.TalentPace
                 "Caps",
                 "Enable vanilla boss cap bonus",
                 true,
-                "When boss-tier caps are off, each personal vanilla boss kill raises Points Allowed by the amount below (not Talent Tree earned points).");
+                "When boss-tier caps are off, each personal vanilla boss kill adds this many spendable talent points and raises Points Allowed by the same amount (replaces Talent Tree +5 per boss).");
             Plugin.VanillaCapPerBoss = config.Bind(
                 "Caps",
                 "Cap bonus per vanilla boss",
                 3,
                 new ConfigDescription(
-                    "Extra spend cap per defeated vanilla boss (Eikthyr through Fader).",
+                    "Spendable points and cap bonus per defeated vanilla boss (Eikthyr through Fader) when boss-tier caps are off.",
                     new AcceptableValueRange<int>(0, 50)));
             Plugin.ZeroTalentTreeBossEarnedPoints = config.Bind(
                 "Caps",
                 "Zero Talent Tree boss earned points",
                 true,
                 "Talent Tree normally adds +5 earned points per boss. When true, that is disabled on load (bosses only widen cap via this mod).");
+            TalentPointsPerLevel = config.Bind(
+                "Caps",
+                "Talent points per level",
+                1,
+                new ConfigDescription(
+                    "Sets Talent Tree PointsPerLevel on load (1 point per SkillsReworked Level). Retroactive — lowers inflated earned totals from a higher built-in default.",
+                    new AcceptableValueRange<int>(0, 10)));
         }
 
         internal static void ApplyOnLoad()
         {
-            if (!Plugin.ZeroTalentTreeBossEarnedPoints.Value || !TT.Available)
-            {
-                return;
-            }
-
-            if (_bossPointsZeroed)
+            if (!TT.Available || _budgetRulesApplied)
             {
                 return;
             }
 
             Type budget = TT.Type("Core.TalentPointBudgetService");
-            FieldInfo field = budget == null ? null : AccessTools.Field(budget, "PointsPerBoss");
-            if (field != null)
+            if (budget == null)
             {
-                field.SetValue(null, 0);
-                _bossPointsZeroed = true;
-                Plugin.Log("Talent Pace: Talent Tree PointsPerBoss set to 0 (bosses raise cap only).");
+                return;
             }
+
+            if (Plugin.ZeroTalentTreeBossEarnedPoints.Value)
+            {
+                FieldInfo perBoss = AccessTools.Field(budget, "PointsPerBoss");
+                if (perBoss != null)
+                {
+                    perBoss.SetValue(null, 0);
+                    Plugin.Log("Talent Pace: Talent Tree PointsPerBoss set to 0 (bosses raise cap only).");
+                }
+            }
+
+            if (TalentPointsPerLevel != null)
+            {
+                FieldInfo perLevel = AccessTools.Field(budget, "PointsPerLevel");
+                if (perLevel != null)
+                {
+                    int target = Math.Max(0, TalentPointsPerLevel.Value);
+                    perLevel.SetValue(null, target);
+                    Plugin.Log("Talent Pace: Talent Tree PointsPerLevel set to " + target + ".");
+                }
+            }
+
+            _budgetRulesApplied = true;
         }
 
         internal static int CapBonus(Player player)

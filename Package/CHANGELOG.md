@@ -1,3 +1,19 @@
+# 1.4.10
+
+- **Spend budget:** first-sale **EVA** and **MLZ** shard cap bonuses now add to earned/spendable the same as they do for **Points Allowed** (vanilla +3/boss already included via shared progression bonus).
+
+# 1.4.9
+
+- **Boss-tier caps off:** `Cap bonus per vanilla boss` now adds to **earn/spend budget** as well as **Points Allowed** (+3 each by default), so e.g. level 71 + 6 bosses = 89 spendable.
+
+# 1.4.8
+
+- **Shard coin defaults (CJAYCRAFT):** EVA Mist/Ash/Jotunn ×3 (1500 / 3000 / 15000); MLZ heroic shards ×2 (800 / 1000 / 1500 / 2000 / 3000).
+
+# 1.4.7
+
+- **FIX:** **Points Earned** no longer stuck high (e.g. 142 at level 71): sets Talent Tree `PointsPerLevel` from config (default **1**), clears stale `BonusPoints` every server spawn, and only completes budget migration v2 when Talent Tree save APIs are ready.
+
 # 1.4.6
 
 - **Default heroic cap bonuses (CJAYCRAFT):** EVA Mist/Ash +8, Jotunn +16; MLZ Frigga/Balder +5, Kraken +6, Surtr/Ash Queen +8. Vanilla boss cap +3 unchanged.

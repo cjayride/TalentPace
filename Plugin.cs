@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.6";
+        public const string PluginVersion = "1.4.10";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -120,21 +120,21 @@ namespace Cjayride.TalentPace
             EvaCoinsMist = Config.Bind(
                 "EVA Surtr shards",
                 "Svartalfar Queen shard coins",
-                500,
+                1500,
                 new ConfigDescription(
                     "Coins per shard, on the first sale and every repeat sale.",
                     new AcceptableValueRange<int>(0, 100000)));
             EvaCoinsAsh = Config.Bind(
                 "EVA Surtr shards",
                 "Hel Demon shard coins",
-                1000,
+                3000,
                 new ConfigDescription(
                     "Coins per shard, on the first sale and every repeat sale.",
                     new AcceptableValueRange<int>(0, 100000)));
             EvaCoinsDeep = Config.Bind(
                 "EVA Surtr shards",
                 "Jotunn shard coins",
-                5000,
+                15000,
                 new ConfigDescription(
                     "Coins per shard, on the first sale and every repeat sale.",
                     new AcceptableValueRange<int>(0, 100000)));
@@ -148,11 +148,11 @@ namespace Cjayride.TalentPace
             MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 6);
             MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 8);
             MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 8);
-            MlzFriggaCoins = BindMlzCoins("Frigga shard coins", 400);
-            MlzBalderCoins = BindMlzCoins("Balder shard coins", 500);
-            MlzKrakenCoins = BindMlzCoins("Kraken shard coins", 750);
-            MlzSurtrCoins = BindMlzCoins("Surtr shard coins", 1000);
-            MlzAshQueenCoins = BindMlzCoins("Ash Huldra Queen shard coins", 1500);
+            MlzFriggaCoins = BindMlzCoins("Frigga shard coins", 800);
+            MlzBalderCoins = BindMlzCoins("Balder shard coins", 1000);
+            MlzKrakenCoins = BindMlzCoins("Kraken shard coins", 1500);
+            MlzSurtrCoins = BindMlzCoins("Surtr shard coins", 2000);
+            MlzAshQueenCoins = BindMlzCoins("Ash Huldra Queen shard coins", 3000);
             EnableAutoTrim = Config.Bind(
                 "Caps",
                 "Auto trim over-cap nodes",
@@ -372,6 +372,8 @@ namespace Cjayride.TalentPace
                 return;
             }
 
+            __result += Pace.ProgressionSpendBonus(player);
+
             Pace.RememberNatural(player, __result);
             int cap = Pace.CapFor(player);
             if (cap < int.MaxValue && __result > cap)
@@ -458,6 +460,19 @@ namespace Cjayride.TalentPace
         internal static int CapFor(Player player)
         {
             return EffectiveCap(player, StageFor(player));
+        }
+
+        /// <summary>Vanilla bosses (boss-tier off) plus first-sale EVA/MLZ shard cap keys — same extras as Points Allowed, added to spend budget.</summary>
+        internal static int ProgressionSpendBonus(Player player)
+        {
+            if (player == null || !Plugin.EnableTalentPointCap.Value)
+            {
+                return 0;
+            }
+
+            return VanillaBossCap.CapBonus(player)
+                + EvaSurtrRewards.EvaCapBonus(player)
+                + MlzHeroicRewards.MlzCapBonus(player);
         }
 
         internal static int EffectiveCap(Player player, int stage)

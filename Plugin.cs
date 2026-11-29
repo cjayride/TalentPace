@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.5";
+        public const string PluginVersion = "1.4.6";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -106,14 +106,14 @@ namespace Cjayride.TalentPace
             EvaCapPerBoss = Config.Bind(
                 "EVA Surtr shards",
                 "Cap bonus per Svartalfar Queen or Hel Demon shard",
-                6,
+                8,
                 new ConfigDescription(
                     "Raises the active talent limit by this much on the first Haldor sale per character. Repeat sales pay coins only.",
                     new AcceptableValueRange<int>(0, 50)));
             EvaJotunnCapBonus = Config.Bind(
                 "EVA Surtr shards",
                 "Jotunn shard cap bonus",
-                13,
+                16,
                 new ConfigDescription(
                     "Raises the active talent limit on the first Jotunn (Deep North) shard sale.",
                     new AcceptableValueRange<int>(0, 100)));
@@ -143,11 +143,11 @@ namespace Cjayride.TalentPace
                 "Enable Haldor MLZ heroic rewards",
                 false,
                 "Off by default: Cjayride_MLZShard_* items exist only in the CJAYCRAFT modpack. When true, selling them to Haldor raises the talent cap once per character (per shard type) and pays coins every sale.");
-            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 4);
-            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 4);
-            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 5);
-            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 6);
-            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 6);
+            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 5);
+            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 5);
+            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 6);
+            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 8);
+            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 8);
             MlzFriggaCoins = BindMlzCoins("Frigga shard coins", 400);
             MlzBalderCoins = BindMlzCoins("Balder shard coins", 500);
             MlzKrakenCoins = BindMlzCoins("Kraken shard coins", 750);

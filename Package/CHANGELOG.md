@@ -1,3 +1,7 @@
+# 1.4.6
+
+- **Default heroic cap bonuses (CJAYCRAFT):** EVA Mist/Ash +8, Jotunn +16; MLZ Frigga/Balder +5, Kraken +6, Surtr/Ash Queen +8. Vanilla boss cap +3 unchanged.
+
 # 1.4.5
 
 - **Vanilla bosses raise cap, not earned:** disables Talent Tree +5 per boss earned; optional `Cap bonus per vanilla boss` (default 3) adds to **Points Allowed** when boss-tier caps are off.

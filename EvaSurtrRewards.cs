@@ -11,7 +11,7 @@ namespace Cjayride.TalentPace
 
         private const string KeyCapMist = "talentpace_eva_cap_mist";
         private const string KeyCapAsh = "talentpace_eva_cap_ash";
-        private const string KeyPointsDeep = "talentpace_eva_points_deep";
+        private const string LegacyJotunnPointsKey = "talentpace_eva_points_deep";
 
         private static MethodInfo _getSellableItem;
 
@@ -33,22 +33,13 @@ namespace Cjayride.TalentPace
                 bonus += Plugin.EvaCapPerBoss.Value;
             }
 
+            if (player.HaveUniqueKey(ProgressionRecalc.JotunnCapKey)
+                || player.HaveUniqueKey(LegacyJotunnPointsKey))
+            {
+                bonus += Plugin.EvaJotunnCapBonus.Value;
+            }
+
             return bonus;
-        }
-
-        internal static int EvaGrantedPoints(Player player)
-        {
-            if (player == null || !Plugin.EnableTalentPointCap.Value)
-            {
-                return 0;
-            }
-
-            if (!player.HaveUniqueKey(KeyPointsDeep))
-            {
-                return 0;
-            }
-
-            return Plugin.EvaJotunnPointGrant.Value;
         }
 
         /// <summary>Runs before Traders Extended sell handling. Returns true when this sale was handled.</summary>
@@ -107,7 +98,8 @@ namespace Cjayride.TalentPace
                 case EvaSurtrKind.Ash:
                     return !player.HaveUniqueKey(KeyCapAsh);
                 case EvaSurtrKind.Deep:
-                    return !player.HaveUniqueKey(KeyPointsDeep);
+                    return !player.HaveUniqueKey(ProgressionRecalc.JotunnCapKey)
+                        && !player.HaveUniqueKey(LegacyJotunnPointsKey);
                 default:
                     return false;
             }
@@ -124,7 +116,7 @@ namespace Cjayride.TalentPace
                     player.AddUniqueKey(KeyCapAsh);
                     break;
                 case EvaSurtrKind.Deep:
-                    player.AddUniqueKey(KeyPointsDeep);
+                    player.AddUniqueKey(ProgressionRecalc.JotunnCapKey);
                     break;
             }
 
@@ -150,15 +142,13 @@ namespace Cjayride.TalentPace
 
         private static string FirstRewardMessage(EvaSurtrKind kind, int coins)
         {
-            int n = Plugin.EvaCapPerBoss.Value;
-            int points = Plugin.EvaJotunnPointGrant.Value;
             switch (kind)
             {
                 case EvaSurtrKind.Mist:
                 case EvaSurtrKind.Ash:
-                    return $"Haldor accepts the shard: +{n} talent limit (once per character), {coins} coins.";
+                    return $"Haldor accepts the shard: +{Plugin.EvaCapPerBoss.Value} talent limit (once per character), {coins} coins.";
                 case EvaSurtrKind.Deep:
-                    return $"Haldor accepts the shard: +{points} talent points (once per character), {coins} coins.";
+                    return $"Haldor accepts the shard: +{Plugin.EvaJotunnCapBonus.Value} talent limit (once per character), {coins} coins.";
                 default:
                     return "Shard accepted.";
             }

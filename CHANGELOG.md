@@ -1,3 +1,9 @@
+# 1.4.5
+
+- **Vanilla bosses raise cap, not earned:** disables Talent Tree +5 per boss earned; optional `Cap bonus per vanilla boss` (default 3) adds to **Points Allowed** when boss-tier caps are off.
+- **Heroic cap tuning (CJAYCRAFT defaults):** EVA Mist/Ash +6, Jotunn +13 cap (not bonus points); MLZ Frigga/Balder +4, Kraken +5, Surtr/Ash Queen +6.
+- **Migration v2 on spawn (server):** Jotunn old point key → cap key, clear stale Talent Tree bonus points, trim over-cap talents, refund over-budget Active Skills.
+
 # 1.4.4
 
 - **Boss-tier caps optional:** `Enable boss-tier caps` (default on for standalone). When off, skip Eikthyr–Fader gating — spend up to `Base talent cap` (100) from leveling. Heroic/EVA shard sales still raise that cap permanently; Prestige not required. Talent window hides Next Unlock / Current Progress in that mode.

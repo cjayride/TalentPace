@@ -183,12 +183,21 @@ namespace Cjayride.TalentPace
 
         static void AfterSpawned(Player __instance, bool spawnValkyrie)
         {
-            if (!AutoRefund.Value || __instance == null || __instance != Player.m_localPlayer)
+            if (!AutoRefund.Value || __instance == null)
             {
                 return;
             }
 
-            TryRefund(__instance);
+            if (ZNet.instance != null && ZNet.instance.IsServer())
+            {
+                TryRefund(__instance);
+                return;
+            }
+
+            if (__instance == Player.m_localPlayer)
+            {
+                TryRefund(__instance);
+            }
         }
 
         static void AfterRefreshButton()

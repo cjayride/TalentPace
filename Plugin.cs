@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.4";
+        public const string PluginVersion = "1.4.5";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -40,7 +40,10 @@ namespace Cjayride.TalentPace
         internal static ConfigEntry<int> BaseTalentCap;
         internal static ConfigEntry<bool> EnableEvaSurtrRewards;
         internal static ConfigEntry<int> EvaCapPerBoss;
-        internal static ConfigEntry<int> EvaJotunnPointGrant;
+        internal static ConfigEntry<int> EvaJotunnCapBonus;
+        internal static ConfigEntry<bool> EnableVanillaBossCapBonus;
+        internal static ConfigEntry<int> VanillaCapPerBoss;
+        internal static ConfigEntry<bool> ZeroTalentTreeBossEarnedPoints;
         internal static ConfigEntry<int> EvaCoinsMist;
         internal static ConfigEntry<int> EvaCoinsAsh;
         internal static ConfigEntry<int> EvaCoinsDeep;
@@ -103,16 +106,16 @@ namespace Cjayride.TalentPace
             EvaCapPerBoss = Config.Bind(
                 "EVA Surtr shards",
                 "Cap bonus per Svartalfar Queen or Hel Demon shard",
-                9,
+                6,
                 new ConfigDescription(
                     "Raises the active talent limit by this much on the first Haldor sale per character. Repeat sales pay coins only.",
                     new AcceptableValueRange<int>(0, 50)));
-            EvaJotunnPointGrant = Config.Bind(
+            EvaJotunnCapBonus = Config.Bind(
                 "EVA Surtr shards",
-                "Jotunn shard bonus points",
-                15,
+                "Jotunn shard cap bonus",
+                13,
                 new ConfigDescription(
-                    "Adds this many talent points on the first Jotunn (Deep North) shard sale, instead of raising the cap.",
+                    "Raises the active talent limit on the first Jotunn (Deep North) shard sale.",
                     new AcceptableValueRange<int>(0, 100)));
             EvaCoinsMist = Config.Bind(
                 "EVA Surtr shards",
@@ -140,11 +143,11 @@ namespace Cjayride.TalentPace
                 "Enable Haldor MLZ heroic rewards",
                 false,
                 "Off by default: Cjayride_MLZShard_* items exist only in the CJAYCRAFT modpack. When true, selling them to Haldor raises the talent cap once per character (per shard type) and pays coins every sale.");
-            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 5);
-            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 5);
-            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 7);
-            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 8);
-            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 10);
+            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 4);
+            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 4);
+            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 5);
+            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 6);
+            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 6);
             MlzFriggaCoins = BindMlzCoins("Frigga shard coins", 400);
             MlzBalderCoins = BindMlzCoins("Balder shard coins", 500);
             MlzKrakenCoins = BindMlzCoins("Kraken shard coins", 750);
@@ -186,9 +189,11 @@ namespace Cjayride.TalentPace
                 "Restore vanilla item tooltips",
                 true,
                 "Temporary: Talent Tree's forge/item tooltips show fake mains (block at 100 Blocking, weapon damage at their 70% cap). On = vanilla card numbers (orange = listed, yellow = your skill). Does not change combat. Turn off when Talent Tree fixes the tooltips.");
+            VanillaBossCap.Bind(Config);
             StarKillXp.Bind(Config);
             RebirthCostHint.Bind(Config);
             ActiveSkillRespec.Bind(Config);
+            ProgressionRecalc.Bind(Config);
             EffectToggles.Bind(Config);
             CapHint.FontNames = Config.Bind(
                 "Description text",
@@ -222,7 +227,10 @@ namespace Cjayride.TalentPace
             StarKillXp.Apply(harmony, this);
             RebirthCostHint.Apply(harmony, this);
             ActiveSkillRespec.Apply(harmony, this);
+            ProgressionRecalc.Apply(harmony, this);
             EffectToggles.Apply(harmony);
+
+            VanillaBossCap.ApplyOnLoad();
 
             bool budgetOk = TT.Available
                 && TT.Type("Core.TalentPointBudgetService") != null
@@ -365,7 +373,6 @@ namespace Cjayride.TalentPace
             }
 
             Pace.RememberNatural(player, __result);
-            __result += EvaSurtrRewards.EvaGrantedPoints(player);
             int cap = Pace.CapFor(player);
             if (cap < int.MaxValue && __result > cap)
             {
@@ -461,7 +468,10 @@ namespace Cjayride.TalentPace
                 return cap;
             }
 
-            return cap + EvaSurtrRewards.EvaCapBonus(player) + MlzHeroicRewards.MlzCapBonus(player);
+            return cap
+                + VanillaBossCap.CapBonus(player)
+                + EvaSurtrRewards.EvaCapBonus(player)
+                + MlzHeroicRewards.MlzCapBonus(player);
         }
 
         private static int BaseCapFor(Player player, int stage)
@@ -880,12 +890,18 @@ namespace Cjayride.TalentPace
             return runtime;
         }
 
+        internal static object GetRuntimeForMigration(Player player)
+        {
+            EnsureReflection();
+            return GetRuntime(player);
+        }
+
         internal static string Hint(Player player)
         {
             int stage = StageFor(player);
             int cap = EffectiveCap(player, stage);
             int natural = NaturalFor(player);
-            int granted = EvaSurtrRewards.EvaGrantedPoints(player);
+            int granted = 0;
             int spent = CountSpentPoints(player);
             int available = CountAvailablePoints(player);
             int spendable = CountSpendablePoints(player);

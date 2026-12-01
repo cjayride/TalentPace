@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.12";
+        public const string PluginVersion = "1.4.13";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -231,6 +231,8 @@ namespace Cjayride.TalentPace
             EffectToggles.Apply(harmony);
 
             VanillaBossCap.ApplyOnLoad();
+            VanillaBossHealth.Bind(Config);
+            VanillaBossHealth.Apply(harmony);
 
             bool budgetOk = TT.Available
                 && TT.Type("Core.TalentPointBudgetService") != null

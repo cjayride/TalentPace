@@ -1,3 +1,7 @@
+# 1.4.13
+
+- **Vanilla boss HP:** optional multiplier on Eikthyr–Fader max health after CL&LC scaling (pack default **1.5**, bosses only — not adds).
+
 # 1.4.12
 
 - Removed **Points Spendable now** from the talent window hint (it showed the budget total, not remaining points).

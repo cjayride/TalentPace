@@ -43,10 +43,15 @@ namespace Cjayride.TalentPace
         static FieldInfo _view;
         static FieldInfo _statsPanel;
         static FieldInfo _buildsPanel;
+        static FieldInfo _confirmDialog;
         static FieldInfo _statsOpen;
         static PropertyInfo _statsRoot;
         static PropertyInfo _buildsRoot;
         static PropertyInfo _isBuildsOpen;
+        static PropertyInfo _textDialogIsOpen;
+        static PropertyInfo _textDialogPanel;
+        static PropertyInfo _confirmIsVisible;
+        static PropertyInfo _confirmRoot;
         static PropertyInfo _titleText;
         static PropertyInfo _pointsText;
         static PropertyInfo _panelRect;
@@ -105,12 +110,36 @@ namespace Cjayride.TalentPace
             _view = AccessTools.Field(window, "_view");
             _statsPanel = AccessTools.DeclaredField(window, "_statsPanel");
             _buildsPanel = AccessTools.DeclaredField(window, "_buildsPanel");
+            _confirmDialog = AccessTools.DeclaredField(window, "_confirmDialog");
             _statsOpen = AccessTools.DeclaredField(window, "_statsOpen");
             _isBuildsOpen = AccessTools.Property(window, "IsBuildsPanelOpen");
             Type statsView = TT.Type("UI.StatsPanelView");
             _statsRoot = statsView == null ? null : AccessTools.Property(statsView, "Root");
             Type buildsView = TT.Type("UI.BuildsPanelView");
             _buildsRoot = buildsView == null ? null : AccessTools.Property(buildsView, "Root");
+            Type textDialog = TT.Type("UI.ValheimTextDialog");
+            _textDialogIsOpen = textDialog == null ? null : AccessTools.Property(textDialog, "IsOpen");
+            _textDialogPanel = textDialog == null ? null : AccessTools.Property(textDialog, "Panel");
+            MethodInfo textRequest = textDialog == null ? null : AccessTools.DeclaredMethod(textDialog, "Request");
+            if (textRequest != null)
+            {
+                harmony.Patch(textRequest, postfix: new HarmonyMethod(typeof(CapHint), nameof(AfterAuxShow)));
+            }
+
+            MethodInfo textTick = textDialog == null ? null : AccessTools.DeclaredMethod(textDialog, "Tick");
+            if (textTick != null)
+            {
+                harmony.Patch(textTick, postfix: new HarmonyMethod(typeof(CapHint), nameof(AfterAuxShow)));
+            }
+
+            Type confirm = TT.Type("UI.TalentConfirmDialog");
+            _confirmIsVisible = confirm == null ? null : AccessTools.Property(confirm, "IsVisible");
+            _confirmRoot = confirm == null ? null : AccessTools.Property(confirm, "Root");
+            MethodInfo confirmShow = confirm == null ? null : AccessTools.DeclaredMethod(confirm, "Show");
+            if (confirmShow != null)
+            {
+                harmony.Patch(confirmShow, postfix: new HarmonyMethod(typeof(CapHint), nameof(AfterAuxShow)));
+            }
             // The Stats button shows the panel through StatsPanelView.SetVisible(true) plus
             // its own Refresh; UI.TalentWindow.Refresh does NOT run for that click, so the
             // reparent must hook the show itself, in the same frame.
@@ -858,6 +887,11 @@ namespace Cjayride.TalentPace
             EnsureStatsOnTop();
         }
 
+        static void AfterAuxShow()
+        {
+            EnsureStatsOnTop();
+        }
+
         static bool AuxPanelShown()
         {
             if (_statsOpen != null)
@@ -890,7 +924,53 @@ namespace Cjayride.TalentPace
                 }
             }
 
+            if (StaticBool(_textDialogIsOpen) || InstanceBool(_confirmIsVisible, ConfirmDialogInstance()))
+            {
+                return true;
+            }
+
             return false;
+        }
+
+        static bool StaticBool(PropertyInfo property)
+        {
+            if (property == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                object value = property.GetValue(null, null);
+                return value is bool flag && flag;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        static bool InstanceBool(PropertyInfo property, object instance)
+        {
+            if (property == null || instance == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                object value = property.GetValue(instance, null);
+                return value is bool flag && flag;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        static object ConfirmDialogInstance()
+        {
+            return _confirmDialog == null ? null : _confirmDialog.GetValue(null);
         }
 
         static GameObject PanelRoot(FieldInfo panelField, PropertyInfo rootProp)
@@ -986,6 +1066,69 @@ namespace Cjayride.TalentPace
             {
                 _overlay.gameObject.SetActive(!AuxPanelShown());
             }
+
+            RaiseDialog(TextDialogPanel());
+            RaiseDialog(ConfirmDialogRoot());
+        }
+
+        static GameObject TextDialogPanel()
+        {
+            if (_textDialogPanel == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return _textDialogPanel.GetValue(null, null) as GameObject
+                    ?? (_textDialogPanel.GetValue(null, null) as Component)?.gameObject;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        static GameObject ConfirmDialogRoot()
+        {
+            object instance = ConfirmDialogInstance();
+            if (instance == null || _confirmRoot == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                object root = _confirmRoot.GetValue(instance, null);
+                return root as GameObject ?? (root as Component)?.gameObject;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        static void RaiseDialog(GameObject go)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            Canvas canvas = go.GetComponent<Canvas>() ?? go.GetComponentInChildren<Canvas>(true);
+            if (canvas != null)
+            {
+                canvas.overrideSorting = true;
+                Canvas overlayCanvas = _overlay == null ? null : _overlay.GetComponent<Canvas>();
+                int overlayOrder = overlayCanvas != null ? overlayCanvas.sortingOrder : OverlayOrder;
+                int order = overlayOrder + 10;
+                if (canvas.sortingOrder != order)
+                {
+                    canvas.sortingOrder = order;
+                }
+            }
+
+            go.transform.SetAsLastSibling();
         }
 
         static void RestoreHome(FieldInfo panelField, PropertyInfo rootProp, ref Transform home, ref int sibling)

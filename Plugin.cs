@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.10";
+        public const string PluginVersion = "1.4.12";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -372,6 +372,7 @@ namespace Cjayride.TalentPace
                 return;
             }
 
+            __result += VanillaBossCap.MilestoneBonus(VanillaBossCap.PlayerLevel(player));
             __result += Pace.ProgressionSpendBonus(player);
 
             Pace.RememberNatural(player, __result);
@@ -919,7 +920,6 @@ namespace Cjayride.TalentPace
             int granted = 0;
             int spent = CountSpentPoints(player);
             int available = CountAvailablePoints(player);
-            int spendable = CountSpendablePoints(player);
             object runtime = GetRuntime(player);
             int draft = runtime == null ? 0 : CountDraftPointCost(runtime);
 
@@ -948,11 +948,6 @@ namespace Cjayride.TalentPace
             }
 
             lines.Append("Points Earned: ").Append(Num(natural + granted)).Append('\n');
-            if (cap != int.MaxValue && spendable > 0 && spendable != cap)
-            {
-                lines.Append("Points Spendable now: ").Append(Num(spendable)).Append('\n');
-            }
-
             lines.Append("Points Allowed: ");
             lines.Append(cap == int.MaxValue ? "Unlimited" : Num(cap));
 

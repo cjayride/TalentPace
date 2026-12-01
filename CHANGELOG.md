@@ -1,3 +1,12 @@
+# 1.4.12
+
+- Removed **Points Spendable now** from the talent window hint (it showed the budget total, not remaining points).
+- Builds sub-windows (Save tree / rename / confirm) stay above the cap hint: overlay hides while those dialogs are open and their canvases sort above it.
+
+# 1.4.11
+
+- **Level milestones:** extra talent points every **5** levels (**+2**, so that level grants **3**) and every **10** levels (**+4**, so that level grants **5**). A 10-level hit does not also add the 5-level bonus. Config in `[Caps]`. Retroactive. Raise `Base talent cap` if you want to spend the extras (160 at level 100 with defaults).
+
 # 1.4.10
 
 - **Spend budget:** first-sale **EVA** and **MLZ** shard cap bonuses now add to earned/spendable the same as they do for **Points Allowed** (vanilla +3/boss already included via shared progression bonus).

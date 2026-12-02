@@ -1,6 +1,12 @@
+# 1.4.14
+
+- Thunderstore dependency: **ValheimModding-Jotunn-2.30.3**.
+- Heroic shard item ids are now `HBC_Shard_*` (MistQueen / AshDemon / DeepJotunn / Frigga / Balder / Kraken / Surtr / AshQueen). Old `Cjayride_MLZShard_*` / `Cjayride_EvaSurtr_*` still sell for the same rewards.
+
 # 1.4.13
 
 - **Vanilla boss HP:** optional multiplier on Eikthyr–Fader max health after CL&LC scaling (pack default **1.5**, bosses only — not adds).
+- HeroicBossCreatures: shard item ids (`Cjayride_MLZShard_*`, `Cjayride_EvaSurtr_*`) are unchanged; no Talent Pace code change.
 
 # 1.4.12
 

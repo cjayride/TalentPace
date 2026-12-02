@@ -5,9 +5,9 @@ namespace Cjayride.TalentPace
 {
     internal static class EvaSurtrRewards
     {
-        internal const string PrefabMist = "Cjayride_EvaSurtr_Mist";
-        internal const string PrefabAsh = "Cjayride_EvaSurtr_Ash";
-        internal const string PrefabDeep = "Cjayride_EvaSurtr_Deep";
+        internal const string PrefabMist = "HBC_Shard_MistQueen";
+        internal const string PrefabAsh = "HBC_Shard_AshDemon";
+        internal const string PrefabDeep = "HBC_Shard_DeepJotunn";
 
         private const string KeyCapMist = "talentpace_eva_cap_mist";
         private const string KeyCapAsh = "talentpace_eva_cap_ash";
@@ -162,19 +162,19 @@ namespace Cjayride.TalentPace
                 return false;
             }
 
-            if (prefab == PrefabMist)
+            if (prefab == PrefabMist || prefab == "Cjayride_EvaSurtr_Mist")
             {
                 kind = EvaSurtrKind.Mist;
                 return true;
             }
 
-            if (prefab == PrefabAsh)
+            if (prefab == PrefabAsh || prefab == "Cjayride_EvaSurtr_Ash")
             {
                 kind = EvaSurtrKind.Ash;
                 return true;
             }
 
-            if (prefab == PrefabDeep)
+            if (prefab == PrefabDeep || prefab == "Cjayride_EvaSurtr_Deep")
             {
                 kind = EvaSurtrKind.Deep;
                 return true;

@@ -5,11 +5,11 @@ namespace Cjayride.TalentPace
 {
     internal static class MlzHeroicRewards
     {
-        internal const string PrefabFrigga = "Cjayride_MLZShard_Frigga";
-        internal const string PrefabBalder = "Cjayride_MLZShard_Balder";
-        internal const string PrefabKraken = "Cjayride_MLZShard_Kraken";
-        internal const string PrefabSurtr = "Cjayride_MLZShard_Surtr";
-        internal const string PrefabAshQueen = "Cjayride_MLZShard_AshQueen";
+        internal const string PrefabFrigga = "HBC_Shard_Frigga";
+        internal const string PrefabBalder = "HBC_Shard_Balder";
+        internal const string PrefabKraken = "HBC_Shard_Kraken";
+        internal const string PrefabSurtr = "HBC_Shard_Surtr";
+        internal const string PrefabAshQueen = "HBC_Shard_AshQueen";
 
         private const string KeyFrigga = "talentpace_mlz_cap_frigga";
         private const string KeyBalder = "talentpace_mlz_cap_balder";
@@ -210,31 +210,31 @@ namespace Cjayride.TalentPace
                 return false;
             }
 
-            if (prefab == PrefabFrigga)
+            if (prefab == PrefabFrigga || prefab == "Cjayride_MLZShard_Frigga")
             {
                 kind = MlzHeroicKind.Frigga;
                 return true;
             }
 
-            if (prefab == PrefabBalder)
+            if (prefab == PrefabBalder || prefab == "Cjayride_MLZShard_Balder")
             {
                 kind = MlzHeroicKind.Balder;
                 return true;
             }
 
-            if (prefab == PrefabKraken)
+            if (prefab == PrefabKraken || prefab == "Cjayride_MLZShard_Kraken")
             {
                 kind = MlzHeroicKind.Kraken;
                 return true;
             }
 
-            if (prefab == PrefabSurtr)
+            if (prefab == PrefabSurtr || prefab == "Cjayride_MLZShard_Surtr")
             {
                 kind = MlzHeroicKind.Surtr;
                 return true;
             }
 
-            if (prefab == PrefabAshQueen)
+            if (prefab == PrefabAshQueen || prefab == "Cjayride_MLZShard_AshQueen")
             {
                 kind = MlzHeroicKind.AshQueen;
                 return true;

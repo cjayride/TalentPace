@@ -101,7 +101,7 @@ namespace Cjayride.TalentPace
             EnableEvaSurtrRewards = Config.Bind(
                 "EVA Surtr shards",
                 "Enable Haldor EVA surtr rewards",
-                false,
+                true,
                 "Off by default: the shard items only exist in the CJAYCRAFT modpack, so standalone installs need nothing here. Set true in that pack. When true, selling Cjayride_EvaSurtr_* shards to Haldor applies talent rewards (cap or bonus points).");
             EvaCapPerBoss = Config.Bind(
                 "EVA Surtr shards",
@@ -141,7 +141,7 @@ namespace Cjayride.TalentPace
             EnableMlzHeroicRewards = Config.Bind(
                 "MLZ heroic shards",
                 "Enable Haldor MLZ heroic rewards",
-                false,
+                true,
                 "Off by default: Cjayride_MLZShard_* items exist only in the CJAYCRAFT modpack. When true, selling them to Haldor raises the talent cap once per character (per shard type) and pays coins every sale.");
             MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 8);
             MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 8);
@@ -161,12 +161,12 @@ namespace Cjayride.TalentPace
             EnableEffectScaling = Config.Bind(
                 "TalentTree effect scaling",
                 "Enable effect scaling",
-                false,
+                true,
                 "Scale only M2Valheim TalentTree movement and damage. Nothing else in the game is changed.");
             MovementEffectScale = Config.Bind(
                 "TalentTree effect scaling",
                 "Movement effect scale",
-                0.5f,
+                1f,
                 new ConfigDescription(
                     "Multiplier on positive Talent Tree movement modifiers. 1 = Talent Tree default.",
                     new AcceptableValueRange<float>(0f, 1f)));

@@ -2,6 +2,7 @@
 
 - **SkillsReworked level-up notice:** ding + sparkle VFX; optional yell chat `has reached level N!` (`[Skills Reworked UI]`).
 - **Caps:** **Talent points per level** default **1** (sets Talent Tree `PointsPerLevel` on load).
+- **Config defaults (CJAYCRAFT):** EVA/MLZ shard rewards on; star kill XP +5%/star; effect scaling on (move 1); vanilla boss HP scale on (1.5×).
 
 # 1.4.14
 

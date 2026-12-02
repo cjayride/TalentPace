@@ -40,9 +40,9 @@ namespace Cjayride.TalentPace
             PercentPerStar = config.Bind(
                 "Star kill XP",
                 "XP bonus percent per star over",
-                25f,
+                5f,
                 new ConfigDescription(
-                    "Percent of the kill's base XP added per star above the threshold. 25 = a 6-star mob pays +25%, an 8-star mob pays +75%.",
+                    "Percent of the kill's base XP added per star above the threshold. 5 = a 6-star mob pays +5%, an 8-star mob pays +15%.",
                     new AcceptableValueRange<float>(0f, 200f)));
             PercentCap = config.Bind(
                 "Star kill XP",

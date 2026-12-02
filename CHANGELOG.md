@@ -4,10 +4,7 @@
 - **Yell chat:** optional shout line `has reached level N!` via `Terminal.AddString` shout path (`Yell in chat on level up`, default on; lowercase with **SeneaLHudLayout**).
 - **Talent points per level:** `[Caps]` **Talent points per level** (default **1**) sets Talent Tree `PointsPerLevel` on load so earned points match SR Level (see 1.4.7 fix notes).
 - Fanfare **test button** on Talent Tree hidden by default (`Show level up fanfare test button`).
-
-# 1.4.30
-
-- **SkillsReworked:** fanfare test button on Talent Tree **off by default** (`Show level up fanfare test button`).
+- **Config defaults (CJAYCRAFT pack alignment):** EVA/MLZ shard rewards enabled; star kill XP +5%/star; TalentTree effect scaling on (move 1, damage 0.5); vanilla boss HP scale on at 1.5×. MLZ/EVA cap and coin defaults unchanged (already matched pack).
 
 # 1.4.29
 

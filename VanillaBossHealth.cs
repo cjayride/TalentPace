@@ -36,7 +36,7 @@ namespace Cjayride.TalentPace
             Enable = config.Bind(
                 "Vanilla bosses",
                 "Enable vanilla boss health scaling",
-                false,
+                true,
                 "When true, multiplies max HP on Eikthyr–Fader world bosses after other mods scale health (e.g. CL&LC). Does not affect adds or mod bosses.");
             Multiplier = config.Bind(
                 "Vanilla bosses",

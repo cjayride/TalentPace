@@ -17,7 +17,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.14";
+        public const string PluginVersion = "1.4.15";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -106,14 +106,14 @@ namespace Cjayride.TalentPace
             EvaCapPerBoss = Config.Bind(
                 "EVA Surtr shards",
                 "Cap bonus per Svartalfar Queen or Hel Demon shard",
-                8,
+                12,
                 new ConfigDescription(
                     "Raises the active talent limit by this much on the first Haldor sale per character. Repeat sales pay coins only.",
                     new AcceptableValueRange<int>(0, 50)));
             EvaJotunnCapBonus = Config.Bind(
                 "EVA Surtr shards",
                 "Jotunn shard cap bonus",
-                16,
+                24,
                 new ConfigDescription(
                     "Raises the active talent limit on the first Jotunn (Deep North) shard sale.",
                     new AcceptableValueRange<int>(0, 100)));
@@ -143,11 +143,11 @@ namespace Cjayride.TalentPace
                 "Enable Haldor MLZ heroic rewards",
                 false,
                 "Off by default: Cjayride_MLZShard_* items exist only in the CJAYCRAFT modpack. When true, selling them to Haldor raises the talent cap once per character (per shard type) and pays coins every sale.");
-            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 5);
-            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 5);
-            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 6);
-            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 8);
-            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 8);
+            MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 8);
+            MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 8);
+            MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 8);
+            MlzSurtrCapBonus = BindMlzCap("Surtr cap bonus", 12);
+            MlzAshQueenCapBonus = BindMlzCap("Ash Huldra Queen cap bonus", 12);
             MlzFriggaCoins = BindMlzCoins("Frigga shard coins", 800);
             MlzBalderCoins = BindMlzCoins("Balder shard coins", 1000);
             MlzKrakenCoins = BindMlzCoins("Kraken shard coins", 1500);
@@ -191,7 +191,9 @@ namespace Cjayride.TalentPace
                 "Temporary: Talent Tree's forge/item tooltips show fake mains (block at 100 Blocking, weapon damage at their 70% cap). On = vanilla card numbers (orange = listed, yellow = your skill). Does not change combat. Turn off when Talent Tree fixes the tooltips.");
             VanillaBossCap.Bind(Config);
             StarKillXp.Bind(Config);
+            PartyShareLevelGate.Bind(Config);
             RebirthCostHint.Bind(Config);
+            SkillsLevelUpFanfare.Bind(Config);
             ActiveSkillRespec.Bind(Config);
             ProgressionRecalc.Bind(Config);
             EffectToggles.Bind(Config);
@@ -225,7 +227,9 @@ namespace Cjayride.TalentPace
 
             TalentTreeEffectScale.Apply(harmony);
             StarKillXp.Apply(harmony, this);
+            PartyShareLevelGate.Apply(harmony, this);
             RebirthCostHint.Apply(harmony, this);
+            SkillsLevelUpFanfare.Apply(harmony, this);
             ActiveSkillRespec.Apply(harmony, this);
             ProgressionRecalc.Apply(harmony, this);
             EffectToggles.Apply(harmony);
@@ -541,6 +545,12 @@ namespace Cjayride.TalentPace
             }
 
             int stage = 0;
+            if (player.HaveUniqueKey("defeated_frozenking_p3"))
+            {
+                _stage[id] = 8;
+                return 8;
+            }
+
             if (player.HaveUniqueKey("defeated_fader"))
             {
                 _stage[id] = 7;
@@ -999,7 +1009,8 @@ namespace Cjayride.TalentPace
                 case 4: return "Moder";
                 case 5: return "Yagluth";
                 case 6: return "The Queen";
-                default: return "Fader";
+                case 7: return "Fader";
+                default: return "Frozen King";
             }
         }
 
@@ -1011,7 +1022,8 @@ namespace Cjayride.TalentPace
             "Moder",
             "Yagluth",
             "The Queen",
-            "Fader"
+            "Fader",
+            "Frozen King",
         };
 
         static readonly System.Collections.Generic.Dictionary<long, int> _natural = new System.Collections.Generic.Dictionary<long, int>();

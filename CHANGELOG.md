@@ -1,3 +1,80 @@
+# 1.4.15 (release)
+
+- **SkillsReworked level-up notice:** custom **ding** + sparkle **VFX** when Level rises from XP (`Play level up sound and VFX`, default on).
+- **Yell chat:** optional shout line `has reached level N!` via `Terminal.AddString` shout path (`Yell in chat on level up`, default on; lowercase with **SeneaLHudLayout**).
+- **Talent points per level:** `[Caps]` **Talent points per level** (default **1**) sets Talent Tree `PointsPerLevel` on load so earned points match SR Level (see 1.4.7 fix notes).
+- Fanfare **test button** on Talent Tree hidden by default (`Show level up fanfare test button`).
+
+# 1.4.30
+
+- **SkillsReworked:** fanfare test button on Talent Tree **off by default** (`Show level up fanfare test button`).
+
+# 1.4.29
+
+- **8th vanilla boss:** `defeated_frozenking_p3` (Frozen King) counts for vanilla cap bonus. Local key list is used even when SkillsReworked `GetDefeatedBossCount` still stops at 7.
+- **SkillsReworked:** shout posts through `Terminal.AddString(title, text, Shout, false)` — the 4-arg method SeneaLHudLayout patches for lowercase. 1.4.28 looked on `Chat` and found no method.
+
+# 1.4.28
+
+- **SkillsReworked:** level-up yell uses `Chat.AddString(name, text, Shout)` so **SeneaLHudLayout** shout lowercase / colour rules apply (not the raw one-string shortcut).
+
+# 1.4.27
+
+- **SkillsReworked:** level-up yell text stays lowercase (`has reached level N!`); removed our ALL CAPS formatting.
+
+# 1.4.26
+
+- **SkillsReworked:** fanfare test no longer skips chat when VFX mute hits reflection ambiguity; chat refresh forces the window open after `AddString`.
+
+# 1.4.25
+
+- **SkillsReworked:** level-up yell writes the chat buffer with `AddString` and unhides the chat window (does not use `SendText` / `OnNewChatMessage`).
+
+# 1.4.28
+
+- **Talent caps (pack defaults):** base cap 100; +1 talent every 5 levels (10-level milestone off); vanilla boss cap +10; MLZ heroics 10/10/10/16/16; EVA Mist+Ash +16, Jotunn +32.
+- **Party share XP:** beyond the level gap, shared XP is heavily diminished (home-biome tier + SkillsReworked zone scaling) instead of zero (`Diminish over-gap party share`, `Over gap minimum share fraction`).
+
+# 1.4.24
+
+- **Party share XP:** optional gate on SkillsReworked group/party kill XP — recipients only get share when within `Max level gap for party share` levels of the killer (`Limit party share by level gap`, default on, gap 15).
+
+# 1.4.23
+
+- **SkillsReworked:** level-up yell now posts to chat via `Chat.OnNewChatMessage` (local chat log + floating shout) instead of `SendText` only; SR level lookup uses API/skill fallbacks so the message is not skipped.
+
+# 1.4.22
+
+- **SkillsReworked:** removed on-screen level-up banners; optional **/y shout** in chat: `<name> has reached level N!` (`Yell in chat on level up`, default on).
+
+# 1.4.21
+
+- **SkillsReworked:** level-up text uses a **Tally-style centred TMP banner** (removed in 1.4.22).
+
+# 1.4.20
+
+- **SkillsReworked:** optional **center banner** on level-up (superseded by 1.4.21 Tally-style UI).
+
+# 1.4.19
+
+- **SkillsReworked level fanfare:** VFX uses the player’s vanilla **skill level-up** EffectList (visible sparkles) plus a golden potion burst at the torso; ZSFX is blocked while spawning so only the custom ding is heard.
+
+# 1.4.18
+
+- **SkillsReworked level fanfare:** golden **health-potion** burst VFX (`vfx_Potion_health_medium`, with fallbacks); all ZSFX / AudioSource on that burst is muted so only the custom **ding** plays.
+
+# 1.4.17
+
+- **SkillsReworked (dev):** fanfare test button moved to the **Talent Tree** window (`Test SR level ding / VFX`; removed from the SR skills panel).
+
+# 1.4.16
+
+- **SkillsReworked (dev):** temporary test button on the skills window (superseded by 1.4.17).
+
+# 1.4.15 (dev iterations)
+
+- **SkillsReworked:** optional level-up **ding** and **sparkle** on the local player when SkillsReworked Level increases from XP. One setting under `[Skills Reworked UI]`, on by default. (Shipped as release **1.4.15** above.)
+
 # 1.4.14
 
 - Thunderstore dependency: **ValheimModding-Jotunn-2.30.3**.

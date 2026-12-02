@@ -1,3 +1,8 @@
+# 1.4.15
+
+- **SkillsReworked level-up notice:** ding + sparkle VFX; optional yell chat `has reached level N!` (`[Skills Reworked UI]`).
+- **Caps:** **Talent points per level** default **1** (sets Talent Tree `PointsPerLevel` on load).
+
 # 1.4.14
 
 - Thunderstore dependency: **ValheimModding-Jotunn-2.30.3**.

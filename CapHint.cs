@@ -32,6 +32,7 @@ namespace Cjayride.TalentPace
         const string FreeRespecButtonName = "TalentPaceFreeRespec";
         const string TalentEffectsButtonName = "TalentPaceTalentEffects";
         const string ShardstoneEffectsButtonName = "TalentPaceShardstoneEffects";
+        const string FanfareTestButtonName = "TalentPaceFanfareTest";
         const float RefreshInterval = 0.25f;
         const float ButtonWidth = 160f;
         const float ButtonHeight = 28f;
@@ -67,6 +68,7 @@ namespace Cjayride.TalentPace
         static Button _freeRespecButton;
         static Button _talentEffectsButton;
         static Button _shardstoneEffectsButton;
+        static Button _fanfareTestButton;
         static Component _anchorComponent;
         static Transform _statsHomeParent;
         static int _statsHomeSibling = -1;
@@ -232,10 +234,11 @@ namespace Cjayride.TalentPace
             bool talentOn = EffectToggles.TalentEffectsOn;
             bool shardOn = EffectToggles.ShardstoneEffectsOn;
             bool showShard = EffectToggles.EpicLootPresent;
+            bool showFanfareTest = SkillsLevelUpFanfare.ShowTestButtonOn;
             int colorMark = needsFree ? 2 : 1;
             // The block starts BELOW the counter: its top = the counter's bottom edge.
             Vector2 anchorBottomLeft = BottomLeftIn(anchor, _overlay.parent as RectTransform);
-            string signature = hint + '|' + needsFree + '|' + talentOn + '|' + shardOn + '|' + showShard
+            string signature = hint + '|' + needsFree + '|' + talentOn + '|' + shardOn + '|' + showShard + '|' + showFanfareTest
                 + '|' + anchorBottomLeft.x.ToString("0.0") + '|' + anchorBottomLeft.y.ToString("0.0")
                 + '|' + (FontNames == null ? "" : FontNames.Value)
                 + '|' + (FontStyle == null ? "" : FontStyle.Value.ToString())
@@ -278,7 +281,7 @@ namespace Cjayride.TalentPace
             float height = LabelHeight(label);
 
             // Keep the whole label + button block inside the panel.
-            int extraButtons = 1 + (showShard ? 1 : 0) + (needsFree ? 1 : 0);
+            int extraButtons = 1 + (showShard ? 1 : 0) + (showFanfareTest ? 1 : 0) + (needsFree ? 1 : 0);
             float buttonRoom = extraButtons * (ButtonHeight + 8f);
             float minTop = bounds.yMin + SideMargin + height + buttonRoom;
             if (top < minTop)
@@ -316,6 +319,22 @@ namespace Cjayride.TalentPace
                 OnShardstoneEffectsClicked);
             if (showShard)
             {
+                y -= ButtonHeight + 8f;
+            }
+
+            EnsureToggleButton(
+                FanfareTestButtonName,
+                ref _fanfareTestButton,
+                "Test SR level ding / VFX",
+                true,
+                x,
+                y,
+                bounds,
+                showFanfareTest,
+                OnFanfareTestClicked);
+            if (showFanfareTest)
+            {
+                SetFanfareTestButtonColor(_fanfareTestButton);
                 y -= ButtonHeight + 8f;
             }
 
@@ -751,6 +770,7 @@ namespace Cjayride.TalentPace
             _freeRespecButton = null;
             _talentEffectsButton = null;
             _shardstoneEffectsButton = null;
+            _fanfareTestButton = null;
             _lastSignature = null;
             _lastColorMark = -1;
             _statsHomeParent = null;
@@ -1272,6 +1292,25 @@ namespace Cjayride.TalentPace
             EffectToggles.SetShardstoneEffects(on);
             TellPlayer(on ? "Shardstone effects enabled" : "Shardstone effects disabled");
             RefreshOverlayNow();
+        }
+
+        static void OnFanfareTestClicked()
+        {
+            SkillsLevelUpFanfare.TryPlayTest();
+        }
+
+        static void SetFanfareTestButtonColor(Button button)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            Image bg = button.GetComponent<Image>();
+            if (bg != null)
+            {
+                bg.color = new Color(0.22f, 0.18f, 0.38f, 0.95f);
+            }
         }
 
         static void TellPlayer(string text)

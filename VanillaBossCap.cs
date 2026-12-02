@@ -15,7 +15,8 @@ namespace Cjayride.TalentPace
             "defeated_dragon",
             "defeated_goblinking",
             "defeated_queen",
-            "defeated_fader"
+            "defeated_fader",
+            "defeated_frozenking_p3",
         };
 
         private static MethodInfo _getDefeatedCount;
@@ -38,9 +39,9 @@ namespace Cjayride.TalentPace
             Plugin.VanillaCapPerBoss = config.Bind(
                 "Caps",
                 "Cap bonus per vanilla boss",
-                3,
+                8,
                 new ConfigDescription(
-                    "Spendable points and cap bonus per defeated vanilla boss (Eikthyr through Fader) when boss-tier caps are off.",
+                    "Spendable points and cap bonus per defeated vanilla boss (Eikthyr through Fader and Frozen King) when boss-tier caps are off.",
                     new AcceptableValueRange<int>(0, 50)));
             Plugin.ZeroTalentTreeBossEarnedPoints = config.Bind(
                 "Caps",
@@ -64,14 +65,14 @@ namespace Cjayride.TalentPace
             MilestonePoints = config.Bind(
                 "Caps",
                 "Extra talent points on milestone",
-                2,
+                1,
                 new ConfigDescription(
                     "Added on top of Talent points per level at each N-level milestone. With defaults, level 5 grants 3 (1+2). Retroactive.",
                     new AcceptableValueRange<int>(0, 40)));
             TenthEvery = config.Bind(
                 "Caps",
                 "Extra talent points every 10 levels",
-                10,
+                0,
                 new ConfigDescription(
                     "Every this many levels (10, 20, 30…) grant Extra talent points on 10-level milestone instead of the 5-level bonus. 0 = off.",
                     new AcceptableValueRange<int>(0, 100)));
@@ -216,6 +217,15 @@ namespace Cjayride.TalentPace
                 return 0;
             }
 
+            int local = 0;
+            for (int i = 0; i < DefeatKeys.Length; i++)
+            {
+                if (player.HaveUniqueKey(DefeatKeys[i]))
+                {
+                    local++;
+                }
+            }
+
             if (EnsureDefeatedApi())
             {
                 try
@@ -223,7 +233,7 @@ namespace Cjayride.TalentPace
                     object result = _getDefeatedCount.Invoke(null, new object[] { player });
                     if (result is int count)
                     {
-                        return Math.Max(0, count);
+                        return Math.Max(local, Math.Max(0, count));
                     }
                 }
                 catch (Exception)
@@ -231,16 +241,7 @@ namespace Cjayride.TalentPace
                 }
             }
 
-            int fallback = 0;
-            for (int i = 0; i < DefeatKeys.Length; i++)
-            {
-                if (player.HaveUniqueKey(DefeatKeys[i]))
-                {
-                    fallback++;
-                }
-            }
-
-            return fallback;
+            return local;
         }
 
         private static bool EnsureDefeatedApi()

@@ -7,7 +7,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>Cjayride.TalentPace</AssemblyName>
     <RootNamespace>Cjayride.TalentPace</RootNamespace>
-    <Version>1.4.14</Version>
+    <Version>1.4.15</Version>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
@@ -59,6 +59,10 @@
       <HintPath>$(VALHEIM_INSTALL)\valheim_Data\Managed\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="ding.wav" LogicalName="Cjayride.TalentPace.ding.wav" />
   </ItemGroup>
 
   <Target Name="CopyToPackage" AfterTargets="Build">

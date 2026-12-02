@@ -1,8 +1,8 @@
 {
   "name": "TalentPace",
-  "version_number": "1.4.14",
+  "version_number": "1.4.15",
   "website_url": "https://github.com/cjayride/TalentPace",
-  "description": "Boss-gated talent caps, effect scaling, parry tuning, EVA/MLZ shard rewards, and Talent Tree 3.x window UI (cap line and effect toggles).",
+  "description": "Boss-gated talent caps, SkillsReworked level-up fanfare and yell chat, effect scaling, EVA/MLZ shard rewards, and Talent Tree 3.x window UI.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "ValheimModding-Jotunn-2.30.3",

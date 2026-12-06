@@ -1,6 +1,3 @@
-using System.Reflection;
-using HarmonyLib;
-
 namespace Cjayride.TalentPace
 {
     internal static class MlzHeroicRewards
@@ -16,8 +13,6 @@ namespace Cjayride.TalentPace
         private const string KeyKraken = "talentpace_mlz_cap_kraken";
         private const string KeySurtr = "talentpace_mlz_cap_surtr";
         private const string KeyAshQueen = "talentpace_mlz_cap_ashqueen";
-
-        private static MethodInfo _getSellableItem;
 
         internal static int MlzCapBonus(Player player)
         {
@@ -55,20 +50,14 @@ namespace Cjayride.TalentPace
             return bonus;
         }
 
-        internal static bool TrySell(StoreGui storeGui)
+        internal static bool TrySell(StoreGui storeGui, ItemDrop.ItemData item)
         {
-            if (storeGui == null || Player.m_localPlayer == null)
+            if (storeGui == null || Player.m_localPlayer == null || item == null)
             {
                 return false;
             }
 
-            ItemDrop.ItemData item = GetSellableItem(storeGui);
-            if (item == null)
-            {
-                return false;
-            }
-
-            string prefab = GetPrefabName(item);
+            string prefab = HaldorShardSell.PrefabName(item);
             if (!TryMap(prefab, out MlzHeroicKind kind))
             {
                 return false;
@@ -243,26 +232,6 @@ namespace Cjayride.TalentPace
             return false;
         }
 
-        private static string GetPrefabName(ItemDrop.ItemData item)
-        {
-            if (item.m_dropPrefab != null)
-            {
-                return item.m_dropPrefab.name;
-            }
-
-            return item.m_shared?.m_name ?? string.Empty;
-        }
-
-        private static ItemDrop.ItemData GetSellableItem(StoreGui storeGui)
-        {
-            if (_getSellableItem == null)
-            {
-                _getSellableItem = AccessTools.Method(typeof(StoreGui), "GetSellableItem");
-            }
-
-            return _getSellableItem?.Invoke(storeGui, null) as ItemDrop.ItemData;
-        }
-
         private static bool RemoveOneFromSellSlot(Player player, ItemDrop.ItemData item)
         {
             if (item.m_stack > 1)
@@ -305,18 +274,4 @@ namespace Cjayride.TalentPace
         }
     }
 
-    [HarmonyPatch(typeof(StoreGui), "SellItem")]
-    internal static class MlzHeroicSellPatch
-    {
-        [HarmonyPriority(Priority.First)]
-        private static bool Prefix(StoreGui __instance)
-        {
-            if (!Plugin.EnableMlzHeroicRewards.Value)
-            {
-                return true;
-            }
-
-            return !MlzHeroicRewards.TrySell(__instance);
-        }
-    }
 }

@@ -1,8 +1,17 @@
+# 1.4.17
+
+- Rebirth clears Talent Tree ranks (shard cap keys kept).
+
+# 1.4.16
+
+- Haldor sells only the selected `HBC_Shard_*` (boss trophies in the same bag stay).
+- Shard item tooltips follow live Talent Pace cap/coin config.
+
 # 1.4.15
 
 - **SkillsReworked level-up notice:** ding + sparkle VFX; optional yell chat `has reached level N!` (`[Skills Reworked UI]`).
 - **Caps:** **Talent points per level** default **1** (sets Talent Tree `PointsPerLevel` on load).
-- **Config defaults (CJAYCRAFT):** EVA/MLZ shard rewards on; star kill XP +5%/star; effect scaling on (move 1); vanilla boss HP scale on (1.5×).
+- **Config defaults (CJAYCRAFT):** HBC heroic shard rewards on (`HBC_Shard_*` via Heroic Boss Creatures); star kill XP +5%/star; effect scaling on (move 1); vanilla boss HP scale on (1.5×).
 
 # 1.4.14
 

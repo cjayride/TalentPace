@@ -1,10 +1,19 @@
+# 1.4.17 (release)
+
+- **Rebirth resets the Talent Tree.** SkillsReworked Rebirth now clears talent ranks (points refund to the new level budget). Haldor shard cap keys stay. F1: `Reset Talent Tree on Rebirth` (default on).
+
+# 1.4.16 (release)
+
+- **Haldor shard sell:** only the **selected talent shard** is sold. Boss trophies in the same inventory are no longer eaten by vanilla “first valuable item” / Traders Extended sell-list in the same click.
+- **Shard tooltips:** `HBC_Shard_*` descriptions are written from live Talent Pace config (cap + coins) on ObjectDB load and when those F1 keys change. Wacky YAML can stay stale; the in-game card matches config.
+
 # 1.4.15 (release)
 
 - **SkillsReworked level-up notice:** custom **ding** + sparkle **VFX** when Level rises from XP (`Play level up sound and VFX`, default on).
 - **Yell chat:** optional shout line `has reached level N!` via `Terminal.AddString` shout path (`Yell in chat on level up`, default on; lowercase with **SeneaLHudLayout**).
 - **Talent points per level:** `[Caps]` **Talent points per level** (default **1**) sets Talent Tree `PointsPerLevel` on load so earned points match SR Level (see 1.4.7 fix notes).
 - Fanfare **test button** on Talent Tree hidden by default (`Show level up fanfare test button`).
-- **Config defaults (CJAYCRAFT pack alignment):** EVA/MLZ shard rewards enabled; star kill XP +5%/star; TalentTree effect scaling on (move 1, damage 0.5); vanilla boss HP scale on at 1.5×. MLZ/EVA cap and coin defaults unchanged (already matched pack).
+- **Config defaults (CJAYCRAFT pack alignment):** HBC shard rewards enabled (`HBC_Shard_*`; F1 sections still `[EVA Surtr shards]` / `[MLZ heroic shards]`); star kill XP +5%/star; TalentTree effect scaling on (move 1, damage 0.5); vanilla boss HP scale on at 1.5×.
 
 # 1.4.29
 

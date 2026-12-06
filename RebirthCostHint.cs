@@ -237,7 +237,7 @@ namespace Cjayride.TalentPace
             return "Rebirth?\n\n" +
                    "You will:\n" +
                    "• Refund all spent Active Skill Points.\n" +
-                   "• Keep your Talent Tree points as they are.\n" +
+                   "• Reset your Talent Tree (points refund; Haldor shard caps stay).\n" +
                    "• Keep your Prestige Rank (if you have one).\n\n" +
                    "Cost:\n" +
                    "• " + levels + "\n" +

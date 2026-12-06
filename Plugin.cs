@@ -9,15 +9,16 @@ using UnityEngine;
 
 namespace Cjayride.TalentPace
 {
-    [BepInPlugin(PluginGUID, PluginName, PluginVersion)]
+        [BepInPlugin(PluginGUID, PluginName, PluginVersion)]
     [BepInDependency("M2Valheim.TalentTree")]
     [BepInDependency("randyknapp.mods.epicloot", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("M2Valheim.SkillsReworked", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("shudnal.TradersExtended", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.15";
+        public const string PluginVersion = "1.4.17";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;
@@ -102,7 +103,7 @@ namespace Cjayride.TalentPace
                 "EVA Surtr shards",
                 "Enable Haldor EVA surtr rewards",
                 true,
-                "Off by default: the shard items only exist in the CJAYCRAFT modpack, so standalone installs need nothing here. Set true in that pack. When true, selling Cjayride_EvaSurtr_* shards to Haldor applies talent rewards (cap or bonus points).");
+                "When true, selling HBC_Shard_MistQueen, AshDemon, or DeepJotunn to Haldor applies talent rewards (cap on first sale; coins every sale). Legacy Cjayride_EvaSurtr_* names still work. Items come from Heroic Boss Creatures / the CJAYCRAFT pack.");
             EvaCapPerBoss = Config.Bind(
                 "EVA Surtr shards",
                 "Cap bonus per Svartalfar Queen or Hel Demon shard",
@@ -142,7 +143,7 @@ namespace Cjayride.TalentPace
                 "MLZ heroic shards",
                 "Enable Haldor MLZ heroic rewards",
                 true,
-                "Off by default: Cjayride_MLZShard_* items exist only in the CJAYCRAFT modpack. When true, selling them to Haldor raises the talent cap once per character (per shard type) and pays coins every sale.");
+                "When true, selling HBC_Shard_Frigga / Balder / Kraken / Surtr / AshQueen to Haldor raises the talent cap once per character (per shard type) and pays coins every sale. Legacy Cjayride_MLZShard_* names still work.");
             MlzFriggaCapBonus = BindMlzCap("Frigga cap bonus", 8);
             MlzBalderCapBonus = BindMlzCap("Balder cap bonus", 8);
             MlzKrakenCapBonus = BindMlzCap("Kraken cap bonus", 8);
@@ -193,6 +194,7 @@ namespace Cjayride.TalentPace
             StarKillXp.Bind(Config);
             PartyShareLevelGate.Bind(Config);
             RebirthCostHint.Bind(Config);
+            RebirthTalentWipe.Bind(Config);
             SkillsLevelUpFanfare.Bind(Config);
             ActiveSkillRespec.Bind(Config);
             ProgressionRecalc.Bind(Config);
@@ -223,12 +225,15 @@ namespace Cjayride.TalentPace
             Harmony harmony = new Harmony(PluginGUID);
 
             BlockTooltipPatch.Apply(harmony);
+            HaldorShardSell.Apply(harmony);
+            ShardTooltipSync.Apply(harmony);
             harmony.PatchAll(typeof(ParryScalePatch));
 
             TalentTreeEffectScale.Apply(harmony);
             StarKillXp.Apply(harmony, this);
             PartyShareLevelGate.Apply(harmony, this);
             RebirthCostHint.Apply(harmony, this);
+            RebirthTalentWipe.Apply(harmony, this);
             SkillsLevelUpFanfare.Apply(harmony, this);
             ActiveSkillRespec.Apply(harmony, this);
             ProgressionRecalc.Apply(harmony, this);
@@ -254,16 +259,6 @@ namespace Cjayride.TalentPace
             if (TT.Available)
             {
                 CapHint.Apply(harmony);
-            }
-
-            if (EnableEvaSurtrRewards.Value)
-            {
-                harmony.PatchAll(typeof(EvaSurtrSellPatch));
-            }
-
-            if (EnableMlzHeroicRewards.Value)
-            {
-                harmony.PatchAll(typeof(MlzHeroicSellPatch));
             }
 
             new Terminal.ConsoleCommand(
@@ -295,6 +290,11 @@ namespace Cjayride.TalentPace
                     Pace.Summary summary = Pace.Describe(player);
                     args.Context.AddString(summary.Line);
                 });
+        }
+
+        private void Start()
+        {
+            HaldorShardSell.RetryTePatch();
         }
 
         internal static string DescribeState()
@@ -922,6 +922,73 @@ namespace Cjayride.TalentPace
         {
             EnsureReflection();
             return GetRuntime(player);
+        }
+
+        internal static bool WipeTalentRanks(Player player)
+        {
+            if (player == null || !EnsureReflection())
+            {
+                return false;
+            }
+
+            object runtime = GetRuntime(player);
+            if (runtime == null)
+            {
+                return false;
+            }
+
+            object state = _stateProp.GetValue(runtime, null);
+            if (state == null)
+            {
+                return false;
+            }
+
+            IDictionary ranks = _ranksProp.GetValue(state, null) as IDictionary;
+            if (ranks != null)
+            {
+                ranks.Clear();
+            }
+
+            if (_draftRanksProp != null)
+            {
+                object draft = _draftRanksProp.GetValue(runtime, null);
+                if (draft is IDictionary draftMap)
+                {
+                    draftMap.Clear();
+                }
+            }
+
+            PropertyInfo bonus = AccessTools.Property(state.GetType(), "BonusPoints");
+            if (bonus != null)
+            {
+                bonus.SetValue(state, 0, null);
+            }
+
+            _isDirty.SetValue(runtime, true, null);
+            if (_cacheVersion != null)
+            {
+                object ver = _cacheVersion.GetValue(runtime, null);
+                int n = ver is int i ? i : 0;
+                _cacheVersion.SetValue(runtime, n + 1, null);
+            }
+
+            if (_commitAndSave != null)
+            {
+                _commitAndSave.Invoke(null, new object[] { runtime });
+            }
+            else if (_rebuild != null)
+            {
+                _rebuild.Invoke(null, new object[] { runtime });
+            }
+
+            if (_sync != null)
+            {
+                _sync.Invoke(null, new object[] { runtime });
+            }
+
+            InvalidateHintCache(player);
+            Plugin.Log("Talent Pace: wiped Talent Tree ranks for " + player.GetPlayerName() + ".");
+            return true;
         }
 
         internal static string Hint(Player player)

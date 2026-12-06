@@ -1,8 +1,8 @@
 {
   "name": "TalentPace",
-  "version_number": "1.4.15",
+  "version_number": "1.4.17",
   "website_url": "https://github.com/cjayride/TalentPace",
-  "description": "Boss-gated talent caps, SkillsReworked level-up fanfare and yell chat, effect scaling, EVA/MLZ shard rewards, and Talent Tree 3.x window UI.",
+  "description": "Boss-gated talent caps, SkillsReworked level-up fanfare and yell chat, effect scaling, HBC heroic shard rewards (HBC_Shard_*), and Talent Tree 3.x window UI.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "ValheimModding-Jotunn-2.30.3",

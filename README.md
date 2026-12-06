@@ -30,15 +30,20 @@ If a config change leaves a player **over** the cap, the Talent Tree window show
 | The Queen | 105 |
 | The Fader | No cap (the last boss removes all limits by default) |
 
-**EVA Surtr shards** (CJAYCRAFT only): this feature is **off by default** — the shard items exist only in the CJAYCRAFT modpack, which sets `Enable Haldor EVA surtr rewards = true` in its own config. Each Epic Valheim Additions boss drops one shard per player. Selling a shard to Haldor grants a once-per-character talent reward, and every shard always sells for coins:
+**HBC heroic shards** (Heroic Boss Creatures / CJAYCRAFT): sell **Heroic Boss Creatures** talent shards to Haldor for a once-per-character cap raise (first sale) and coins (every sale). F1 config sections are still labeled `[EVA Surtr shards]` (boss trio) and `[MLZ heroic shards]` (five heroics) for older cfg files. Item ids are `HBC_Shard_*`; legacy `Cjayride_EvaSurtr_*` / `Cjayride_MLZShard_*` still work.
 
-| Shard (boss) | First sale per character | Coin price (every sale) |
-| --- | --- | --- |
-| `Cjayride_EvaSurtr_Mist` (Svartalfar Queen) | +9 talent limit | 500 |
-| `Cjayride_EvaSurtr_Ash` (Hel Demon) | +9 talent limit | 1000 |
-| `Cjayride_EvaSurtr_Deep` (Jotunn) | +15 talent points | 5000 |
+| Item | Boss | First sale (default) | Coins / sale (default) |
+| --- | --- | --- | --- |
+| `HBC_Shard_MistQueen` | Svartalfar Queen | +12 cap | 1500 |
+| `HBC_Shard_AshDemon` | Hel Demon | +12 cap | 3000 |
+| `HBC_Shard_DeepJotunn` | Deep North Jotunn | +24 cap | 15000 |
+| `HBC_Shard_Frigga` | Frigga | +8 cap | 800 |
+| `HBC_Shard_Balder` | Balder | +8 cap | 1000 |
+| `HBC_Shard_Kraken` | Kraken | +8 cap | 1500 |
+| `HBC_Shard_Surtr` | Surtr | +12 cap | 2000 |
+| `HBC_Shard_AshQueen` | Ash Huldra Queen | +12 cap | 3000 |
 
-Repeat sales pay the coin price only; the talent reward is remembered per character.
+Repeat sales pay coins only; cap keys are per character.
 
 The Talent Tree window shows the cap text **left-aligned, starting below the unspent-point counter**, in the Talent Tree window's own font (the game's AveriaSansLibre) so it always matches the rest of the window:
 

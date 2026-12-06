@@ -1,6 +1,3 @@
-using System.Reflection;
-using HarmonyLib;
-
 namespace Cjayride.TalentPace
 {
     internal static class EvaSurtrRewards
@@ -12,8 +9,6 @@ namespace Cjayride.TalentPace
         private const string KeyCapMist = "talentpace_eva_cap_mist";
         private const string KeyCapAsh = "talentpace_eva_cap_ash";
         private const string LegacyJotunnPointsKey = "talentpace_eva_points_deep";
-
-        private static MethodInfo _getSellableItem;
 
         internal static int EvaCapBonus(Player player)
         {
@@ -42,21 +37,15 @@ namespace Cjayride.TalentPace
             return bonus;
         }
 
-        /// <summary>Runs before Traders Extended sell handling. Returns true when this sale was handled.</summary>
-        internal static bool TrySell(StoreGui storeGui)
+        /// <summary>Returns true when this sale was handled (one shard only).</summary>
+        internal static bool TrySell(StoreGui storeGui, ItemDrop.ItemData item)
         {
-            if (storeGui == null || Player.m_localPlayer == null)
+            if (storeGui == null || Player.m_localPlayer == null || item == null)
             {
                 return false;
             }
 
-            ItemDrop.ItemData item = GetSellableItem(storeGui);
-            if (item == null)
-            {
-                return false;
-            }
-
-            string prefab = GetPrefabName(item);
+            string prefab = HaldorShardSell.PrefabName(item);
             if (!TryMap(prefab, out EvaSurtrKind kind))
             {
                 return false;
@@ -183,26 +172,6 @@ namespace Cjayride.TalentPace
             return false;
         }
 
-        private static string GetPrefabName(ItemDrop.ItemData item)
-        {
-            if (item.m_dropPrefab != null)
-            {
-                return item.m_dropPrefab.name;
-            }
-
-            return item.m_shared?.m_name ?? string.Empty;
-        }
-
-        private static ItemDrop.ItemData GetSellableItem(StoreGui storeGui)
-        {
-            if (_getSellableItem == null)
-            {
-                _getSellableItem = AccessTools.Method(typeof(StoreGui), "GetSellableItem");
-            }
-
-            return _getSellableItem?.Invoke(storeGui, null) as ItemDrop.ItemData;
-        }
-
         private static bool RemoveOneFromSellSlot(Player player, ItemDrop.ItemData item)
         {
             if (item.m_stack > 1)
@@ -243,18 +212,4 @@ namespace Cjayride.TalentPace
         }
     }
 
-    [HarmonyPatch(typeof(StoreGui), "SellItem")]
-    internal static class EvaSurtrSellPatch
-    {
-        [HarmonyPriority(Priority.First)]
-        private static bool Prefix(StoreGui __instance)
-        {
-            if (!Plugin.EnableEvaSurtrRewards.Value)
-            {
-                return true;
-            }
-
-            return !EvaSurtrRewards.TrySell(__instance);
-        }
-    }
 }

@@ -1,6 +1,6 @@
 {
   "name": "TalentPace",
-  "version_number": "1.4.17",
+  "version_number": "1.4.18",
   "website_url": "https://github.com/cjayride/TalentPace",
   "description": "Boss-gated talent caps, SkillsReworked level-up fanfare and yell chat, effect scaling, HBC heroic shard rewards (HBC_Shard_*), and Talent Tree 3.x window UI.",
   "dependencies": [

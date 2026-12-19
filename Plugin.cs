@@ -18,7 +18,7 @@ namespace Cjayride.TalentPace
     {
         public const string PluginGUID = "cjayride.talentpace";
         public const string PluginName = "Talent Pace";
-        public const string PluginVersion = "1.4.17";
+        public const string PluginVersion = "1.4.18";
 
         internal static Plugin Instance;
         internal static ConfigEntry<int> CapNone;

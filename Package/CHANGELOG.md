@@ -1,3 +1,7 @@
+# 1.4.18
+
+- Talent window **Hit Neutrals** (off by default). Auras skip un-aggravated Dvergr and tames.
+
 # 1.4.17
 
 - Rebirth clears Talent Tree ranks (shard cap keys kept).

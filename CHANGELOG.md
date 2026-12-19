@@ -1,3 +1,7 @@
+# 1.4.18 (release)
+
+- Talent window **Hit Neutrals** (off by default; F1 `Hit neutrals`). Talent auras/procs skip un-aggravated neutrals (Mistlands Dvergr) and tames. Weapon attacks unchanged. Turn it on if you want Immolation etc. to hit them.
+
 # 1.4.17 (release)
 
 - **Rebirth resets the Talent Tree.** SkillsReworked Rebirth now clears talent ranks (points refund to the new level budget). Haldor shard cap keys stay. F1: `Reset Talent Tree on Rebirth` (default on).

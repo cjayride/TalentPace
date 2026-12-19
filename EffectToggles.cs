@@ -16,6 +16,9 @@ namespace Cjayride.TalentPace
     {
         internal static ConfigEntry<bool> TalentEffects;
         internal static ConfigEntry<bool> ShardstoneEffects;
+        internal static ConfigEntry<bool> HitNeutrals;
+
+        static int _auraDepth;
 
         static bool _epicLoot;
         static MethodInfo _syncToPlayer;
@@ -37,6 +40,11 @@ namespace Cjayride.TalentPace
             get { return ShardstoneEffects == null || ShardstoneEffects.Value; }
         }
 
+        internal static bool HitNeutralsOn
+        {
+            get { return HitNeutrals != null && HitNeutrals.Value; }
+        }
+
         public static void Bind(ConfigFile config)
         {
             TalentEffects = config.Bind(
@@ -49,6 +57,11 @@ namespace Cjayride.TalentPace
                 "Enable shardstone effects",
                 true,
                 "When false, EpicLoot socketed shardstone bonuses do not apply (item enchants are unchanged). The button in the talent window is shown only if EpicLoot is installed. On by default.");
+            HitNeutrals = config.Bind(
+                "Effect toggles",
+                "Hit neutrals",
+                false,
+                "When false (default), talent auras and procs (Bulwark Immolation, Frost Emperor, Warden, etc.) do not hit un-aggravated neutrals such as Mistlands Dvergr, or tames. Weapon swings are unchanged. Talent-window button: Hit Neutrals.");
         }
 
         public static void Apply(Harmony harmony)
@@ -71,7 +84,13 @@ namespace Cjayride.TalentPace
             {
                 PatchIfFound(harmony, passives, "SyncFromCache", nameof(AfterSyncFromCache), postfix: true);
                 PatchIfFound(harmony, passives, "ModifyAttack", nameof(KeepIfTalentsOn), postfix: false);
-                PatchIfFound(harmony, passives, "UpdateStatusEffect", nameof(KeepIfTalentsOn), postfix: false);
+                PatchIfFound(harmony, passives, "UpdateStatusEffect", nameof(BeforeTalentAura), postfix: false);
+                MethodInfo updateSe = AccessTools.DeclaredMethod(passives, "UpdateStatusEffect");
+                if (updateSe != null)
+                {
+                    harmony.Patch(updateSe, postfix: new HarmonyMethod(typeof(EffectToggles), nameof(AfterTalentAura)));
+                }
+
                 PatchIfFound(harmony, passives, "ModifyAttackStaminaUsage", nameof(KeepIfTalentsOn), postfix: false);
             }
 
@@ -86,7 +105,7 @@ namespace Cjayride.TalentPace
             // entirely (0 weapon damage). Force __result=true so base damage still applies.
             GateTalentHub(harmony, "Patches.CharacterApplyDamagePatches", boolPrefixAllowsOriginal: true);
             GateTalentHub(harmony, "Patches.CharacterHealPatches");
-            GateTalentHub(harmony, "Patches.PlayerUpdatePatches");
+            GateTalentAuraHub(harmony, "Patches.PlayerUpdatePatches");
             GateTalentHub(harmony, "Patches.HumanoidBlockAttackPatches");
             // Valheim 1.0.30 GetTotalFoodValue(ref hp, ref stamina, ref eitr).
             // Talent Tree only has a Postfix (no Prefix) on that method.
@@ -96,11 +115,33 @@ namespace Cjayride.TalentPace
             Type immolation = TT.Type("Talents.Bulwark.BulwarkImmolationPatch");
             if (immolation != null)
             {
-                PatchDeclared(harmony, immolation, "OnPlayerUpdatePostfix", nameof(KeepIfTalentsOn));
+                MethodInfo tick = AccessTools.DeclaredMethod(immolation, "OnPlayerUpdatePostfix");
+                if (tick != null)
+                {
+                    harmony.Patch(
+                        tick,
+                        prefix: new HarmonyMethod(typeof(EffectToggles), nameof(BeforeTalentAura)),
+                        postfix: new HarmonyMethod(typeof(EffectToggles), nameof(AfterTalentAura)));
+                }
             }
             else
             {
                 Plugin.Log("Talent Pace: Bulwark Immolation patch was not found; Player.Update hub is still gated.");
+            }
+
+            MethodInfo damage = AccessTools.DeclaredMethod(typeof(Character), "Damage", new[] { typeof(HitData) });
+            if (damage != null)
+            {
+                harmony.Patch(damage, prefix: new HarmonyMethod(typeof(EffectToggles), nameof(FilterNeutralDamage)));
+            }
+
+            MethodInfo nearby = AccessTools.DeclaredMethod(
+                typeof(Character),
+                "GetCharactersInRange",
+                new[] { typeof(Vector3), typeof(float), typeof(List<Character>) });
+            if (nearby != null)
+            {
+                harmony.Patch(nearby, postfix: new HarmonyMethod(typeof(EffectToggles), nameof(FilterNearbyNeutrals)));
             }
 
             MethodInfo[] addSe = typeof(SEMan).GetMethods(BindingFlags.Instance | BindingFlags.Public);
@@ -180,6 +221,34 @@ namespace Cjayride.TalentPace
             }
         }
 
+        static void GateTalentAuraHub(Harmony harmony, string typeName)
+        {
+            Type type = TT.Type(typeName);
+            if (type == null)
+            {
+                Plugin.Log("Talent Pace: talent hub " + typeName + " was not found.");
+                return;
+            }
+
+            MethodInfo[] methods = type.GetMethods(
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            for (int i = 0; i < methods.Length; i++)
+            {
+                MethodInfo method = methods[i];
+                if (method.Name == "Prefix")
+                {
+                    PatchDeclared(harmony, type, method.Name, nameof(KeepIfTalentsOn));
+                }
+                else if (method.Name == "Postfix")
+                {
+                    harmony.Patch(
+                        method,
+                        prefix: new HarmonyMethod(typeof(EffectToggles), nameof(BeforeTalentAura)),
+                        postfix: new HarmonyMethod(typeof(EffectToggles), nameof(AfterTalentAura)));
+                }
+            }
+        }
+
         static void GateTalentHub(Harmony harmony, string typeName, bool boolPrefixAllowsOriginal = false)
         {
             Type type = TT.Type(typeName);
@@ -249,6 +318,75 @@ namespace Cjayride.TalentPace
             return TalentEffectsOn;
         }
 
+        static bool BeforeTalentAura(ref bool __state)
+        {
+            __state = false;
+            if (!TalentEffectsOn)
+            {
+                return false;
+            }
+
+            _auraDepth++;
+            __state = true;
+            return true;
+        }
+
+        static void AfterTalentAura(bool __state)
+        {
+            if (__state && _auraDepth > 0)
+            {
+                _auraDepth--;
+            }
+        }
+
+        static bool FilterNeutralDamage(Character __instance)
+        {
+            if (_auraDepth <= 0 || HitNeutralsOn)
+            {
+                return true;
+            }
+
+            return !IsNeutralAuraTarget(__instance);
+        }
+
+        static void FilterNearbyNeutrals(List<Character> characters)
+        {
+            if (_auraDepth <= 0 || HitNeutralsOn || characters == null)
+            {
+                return;
+            }
+
+            for (int i = characters.Count - 1; i >= 0; i--)
+            {
+                Character ch = characters[i];
+                if (ch != null && !ch.IsTamed() && IsNeutralAuraTarget(ch))
+                {
+                    characters.RemoveAt(i);
+                }
+            }
+        }
+
+        static bool IsNeutralAuraTarget(Character victim)
+        {
+            if (victim == null || victim.IsPlayer())
+            {
+                return false;
+            }
+
+            if (victim.IsTamed())
+            {
+                return true;
+            }
+
+            BaseAI ai = victim.GetBaseAI();
+            if (ai != null && ai.IsAggravatable() && !ai.IsAggravated())
+            {
+                return true;
+            }
+
+            return victim.GetFaction() == Character.Faction.Dverger && (ai == null || !ai.IsAggravated());
+        }
+
         // Used only on bool Prefix hubs. When talents are off, skip the talent logic
         // but report true so Character.ApplyDamage (etc.) still runs.
         static bool KeepBoolPrefixAllowOriginalIfTalentsOff(ref bool __result)
@@ -278,8 +416,16 @@ namespace Cjayride.TalentPace
             }
         }
 
-        static bool BeforeAddStatusEffect(StatusEffect statusEffect)
+        static bool BeforeAddStatusEffect(SEMan __instance, StatusEffect statusEffect)
         {
+            if (_auraDepth > 0 && !HitNeutralsOn && statusEffect != null && TT.Assembly != null
+                && statusEffect.GetType().Assembly == TT.Assembly
+                && statusEffect.name != "TT_TalentPassives"
+                && __instance != null && IsNeutralAuraTarget(__instance.m_character))
+            {
+                return false;
+            }
+
             if (TalentEffectsOn || statusEffect == null || TT.Assembly == null)
             {
                 return true;
@@ -293,8 +439,19 @@ namespace Cjayride.TalentPace
             return statusEffect.name == "TT_TalentPassives";
         }
 
-        static bool BeforeAddStatusEffectHash(int nameHash)
+        static bool BeforeAddStatusEffectHash(SEMan __instance, int nameHash)
         {
+            if (_auraDepth > 0 && !HitNeutralsOn && ObjectDB.instance != null)
+            {
+                StatusEffect seTick = ObjectDB.instance.GetStatusEffect(nameHash);
+                if (seTick != null && TT.Assembly != null && seTick.GetType().Assembly == TT.Assembly
+                    && seTick.name != "TT_TalentPassives"
+                    && __instance != null && IsNeutralAuraTarget(__instance.m_character))
+                {
+                    return false;
+                }
+            }
+
             if (TalentEffectsOn || ObjectDB.instance == null)
             {
                 return true;
@@ -348,6 +505,24 @@ namespace Cjayride.TalentPace
             catch (Exception ex)
             {
                 Plugin.Log("Talent Pace: applying talent toggle failed: " + ex.Message);
+            }
+        }
+
+        internal static void SetHitNeutrals(bool on)
+        {
+            if (HitNeutrals == null)
+            {
+                Plugin.Log("Talent Pace: Hit neutrals config is missing.");
+                return;
+            }
+
+            HitNeutrals.Value = on;
+            try
+            {
+                Plugin.Instance.Config.Save();
+            }
+            catch (Exception)
+            {
             }
         }
 

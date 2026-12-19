@@ -58,7 +58,7 @@ Kill Moder to Raise Limit to 72 Points
 
 If a player is over the limit, the text turns red and names the Free respec button below it.
 
-Below **Current Progress**, the window has **Talent Effects [enabled/disabled]** (on by default). Turn it off while taming so talent procs do not kill the creature. If **EpicLoot** is installed, **Shardstone Effects [enabled/disabled]** sits under that (on by default) and only suppresses socketed shardstone bonuses, not item enchants. Both keys are also in the F1 config (`Enable talent effects`, `Enable shardstone effects`).
+Below **Current Progress**, the window has **Talent Effects [enabled/disabled]** (on by default). Turn it off while taming so talent procs do not kill the creature. **Hit Neutrals [enabled/disabled]** is off by default: talent auras (Immolation, Frost Emperor, Warden, …) skip un-aggravated Dvergr and tames; your weapon swings are unchanged. If **EpicLoot** is installed, **Shardstone Effects [enabled/disabled]** sits under Talent Effects (on by default) and only suppresses socketed shardstone bonuses, not item enchants. F1: `Enable talent effects`, `Enable shardstone effects`, `Hit neutrals`.
 
 Each line is its own text row placed by its own math, so the lines can never collapse into one mashed-together line (Valheim's `Valheim-AveriaSansLibre` is a fallback-style font asset that can report zero line height). The font is validated before use (glyphs + line height); if it ever fails that check, the text falls back to the Talent Tree window's own font and the log says so.
 
